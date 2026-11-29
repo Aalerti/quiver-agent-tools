@@ -1,5 +1,2 @@
-
-
-
 class SelectionError(Exception):
     pass
