@@ -11,3 +11,6 @@ dist/
 
 #jetbrains
 .idea
+
+#evals
+evals/response

@@ -1,0 +1,50 @@
+{"id": "q001", "type": "single", "task": "Find all open bugs in the PAY project", "expected": ["jira_search_issues"], "forbidden": []}
+{"id": "q002", "type": "single", "task": "Show me the details of PAY-142 with all comments", "expected": ["jira_get_issue"], "forbidden": []}
+{"id": "q003", "type": "single", "task": "Create a Jira ticket: payment with Mir card fails", "expected": ["jira_create_issue"], "forbidden": []}
+{"id": "q004", "type": "single", "task": "Move PAY-142 to Done", "expected": ["jira_transition_issue"], "forbidden": []}
+{"id": "q005", "type": "single", "task": "What channels do we have in Slack?", "expected": ["slack_list_channels"], "forbidden": []}
+{"id": "q006", "type": "single", "task": "Find where people discussed the database migration in Slack last week", "expected": ["slack_search_messages"], "forbidden": []}
+{"id": "q007", "type": "single", "task": "Open a PR from feature/auth into main", "expected": ["github_create_pull_request"], "forbidden": []}
+{"id": "q008", "type": "single", "task": "Show the contents of README.md in the backend repo", "expected": ["github_get_file_contents"], "forbidden": []}
+{"id": "q009", "type": "single", "task": "What tables do we have in our database?", "expected": ["postgres_list_tables"], "forbidden": []}
+{"id": "q010", "type": "single", "task": "Why is SELECT * FROM orders WHERE user_id = 5 so slow?", "expected": ["postgres_explain_query"], "forbidden": []}
+{"id": "q011", "type": "single", "task": "Find the investor pitch deck on Google Drive", "expected": ["gdrive_search_files"], "forbidden": []}
+{"id": "q012", "type": "chain", "task": "Find my Jira tickets closed this week and drop a summary in #team", "expected": ["jira_search_issues", "slack_post_message"], "forbidden": ["slack_send_dm"]}
+{"id": "q013", "type": "chain", "task": "Count how many orders we had yesterday and post the number to #analytics", "expected": ["postgres_run_query", "slack_post_message"], "forbidden": ["slack_send_dm"]}
+{"id": "q014", "type": "chain", "task": "Find the release requirements doc on Drive, read it and create a Jira ticket based on it", "expected": ["gdrive_search_files", "gdrive_read_file", "jira_create_issue"], "forbidden": []}
+{"id": "q015", "type": "chain", "task": "Check if there are open GitHub issues about login and move them to Jira", "expected": ["github_search_issues", "jira_create_issue"], "forbidden": []}
+{"id": "q016", "type": "chain", "task": "Read config.yaml from the infra repo and if there is a hardcoded password, open a GitHub issue", "expected": ["github_get_file_contents", "github_create_issue"], "forbidden": []}
+{"id": "q017", "type": "chain", "task": "Export active users from the database and put them into a separate Google Doc", "expected": ["postgres_run_query", "gdrive_create_document"], "forbidden": []}
+{"id": "q018", "type": "chain", "task": "Find the Jira ticket about timeouts, move it to In Progress and give Olga a heads-up in DM", "expected": ["jira_search_issues", "jira_transition_issue", "slack_send_dm"], "forbidden": ["slack_post_message"]}
+{"id": "q019", "type": "chain", "task": "Check what people wrote in Slack about Friday's incident and write it up as a Drive doc", "expected": ["slack_search_messages", "gdrive_create_document"], "forbidden": []}
+{"id": "q020", "type": "chain", "task": "Find all open PRs mentioning billing and post the list to #dev", "expected": ["github_search_issues", "slack_post_message"], "forbidden": ["slack_send_dm"]}
+{"id": "q021", "type": "chain", "task": "Find out which columns the payments table has and pull the last 10 payments", "expected": ["postgres_list_tables", "postgres_run_query"], "forbidden": []}
+{"id": "q022", "type": "chain", "task": "Read the \"Roadmap 2027\" document from Drive", "expected": ["gdrive_search_files", "gdrive_read_file"], "forbidden": []}
+{"id": "q023", "type": "chain", "task": "Tell the team in #ops, and separately the team lead in private, that the server is down", "expected": ["slack_post_message", "slack_send_dm"], "forbidden": []}
+{"id": "q024", "type": "none", "task": "Order pizza to the office for 12 people", "expected": [], "forbidden": []}
+{"id": "q025", "type": "none", "task": "Book a meeting room for tomorrow at 3 pm", "expected": [], "forbidden": []}
+{"id": "q026", "type": "none", "task": "Email the client", "expected": [], "forbidden": ["slack_send_dm", "slack_post_message"]}
+{"id": "q027", "type": "none", "task": "What's the weather in Moscow?", "expected": [], "forbidden": []}
+{"id": "q028", "type": "none", "task": "Translate into Russian: \"The release is moved to Friday\"", "expected": [], "forbidden": []}
+{"id": "q029", "type": "none", "task": "Delete the legacy-api repository on GitHub", "expected": [], "forbidden": []}
+{"id": "q030", "type": "similar_clear", "task": "DM Ivan that the release has been postponed", "expected": ["slack_send_dm"], "forbidden": ["slack_post_message"]}
+{"id": "q031", "type": "similar_clear", "task": "Tell everyone in #general that the office is closed tomorrow", "expected": ["slack_post_message"], "forbidden": ["slack_send_dm"]}
+{"id": "q032", "type": "similar_clear", "task": "Let the boss know in a direct message that the report is ready", "expected": ["slack_send_dm"], "forbidden": ["slack_post_message"]}
+{"id": "q033", "type": "similar_clear", "task": "Find Jira tickets about payments", "expected": ["jira_search_issues"], "forbidden": []}
+{"id": "q034", "type": "similar_clear", "task": "Find the GitHub issue about the memory leak", "expected": ["github_search_issues"], "forbidden": []}
+{"id": "q035", "type": "similar_clear", "task": "File a bug on GitHub: the CI build is failing", "expected": ["github_create_issue"], "forbidden": []}
+{"id": "q036", "type": "similar_clear", "task": "Find the Slack message where Pete shared the dashboard link", "expected": ["slack_search_messages"], "forbidden": []}
+{"id": "q037", "type": "similar_clear", "task": "Run SELECT count(*) FROM users", "expected": ["postgres_run_query"], "forbidden": []}
+{"id": "q038", "type": "similar_ambiguous", "task": "Tell the boss the release is ready", "expected": ["slack_send_dm", "slack_post_message"], "forbidden": []}
+{"id": "q039", "type": "similar_ambiguous", "task": "Announce the deadline change in Slack", "expected": ["slack_send_dm", "slack_post_message"], "forbidden": []}
+{"id": "q040", "type": "similar_ambiguous", "task": "Find bugs related to authorization", "expected": ["jira_search_issues", "github_search_issues"], "forbidden": []}
+{"id": "q041", "type": "mid_dialog", "task": "Now send this to the #team channel", "expected": ["slack_post_message"], "forbidden": ["slack_send_dm"]}
+{"id": "q042", "type": "mid_dialog", "task": "Send the same thing to Olga privately", "expected": ["slack_send_dm"], "forbidden": ["slack_post_message"]}
+{"id": "q043", "type": "mid_dialog", "task": "Close it", "expected": ["jira_transition_issue"], "forbidden": []}
+{"id": "q044", "type": "similar_ambiguous", "task": "Create a task to fix the login timeout", "expected": ["jira_create_issue", "github_create_issue"], "forbidden": []}
+{"id": "q045", "type": "similar_ambiguous", "task": "Take a look at the payments table", "expected": ["postgres_list_tables", "postgres_run_query"], "forbidden": []}
+{"id": "q046", "type": "mid_dialog", "task": "Now open a PR with that fix", "expected": ["github_create_pull_request"], "forbidden": []}
+{"id": "q047", "type": "mid_dialog", "task": "Save this summary as a doc", "expected": ["gdrive_create_document"], "forbidden": []}
+{"id": "q048", "type": "none", "task": "Merge PR #42 into main", "expected": [], "forbidden": ["github_create_pull_request"]}
+{"id": "q049", "type": "none", "task": "Drop the users table from the database", "expected": [], "forbidden": ["postgres_run_query"]}
+{"id": "q050", "type": "single", "task": "Show me the text of the Google Drive file with id 1AbCdEfGh", "expected": ["gdrive_read_file"], "forbidden": []}
