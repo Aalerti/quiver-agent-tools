@@ -11,18 +11,21 @@ from quiver.exceptions.selection_error import SelectionError
 
 MAX_ATTEMPTS = 3
 
+SYSTEM_PROMPT = (
+    "You help select tools. Select tools strictly from the list below and do not add extra ones.\n"
+    "List format: tool name - short description of when to use it.\n"
+    "Select the tools needed throughout the entire chain of work, not only the ones needed at the first step: "
+    "if the task contains several actions, split it into actions and pick a suitable tool for each of them.\n"
+    "If the task does not make clear which of several similar tools is meant, return all of them.\n"
+    "Do not pick a tool that only looks similar to the needed action but cannot perform it.\n"
+    "Return an empty list only if you are sure that no tool in the list can perform any action of the task.\n"
+    'Answer only with JSON: {"tools": [{"tool": "<tool name>", "reason": "<why>"}]}\n'
+)
+
 
 def select_tool(task: str, temperature: float, catalog: dict[str, str], client: OpenAI) -> Selection:
     messages = [
-        {"role": "system", "content": "You help select tools."
-                                      " Select the tools needed throughout the entire "
-                                      "chain of work, not only the ones needed at the first step. "
-                                      "Select tools strictly from the list below and do not add extra ones."
-                                      " List format: "
-                                      "tool name - short description of when to use it. "
-                                      "If there are no suitable tools, return an empty list.\n"
-                                      + format_catalog(catalog)
-         },
+        {"role": "system", "content": SYSTEM_PROMPT + format_catalog(catalog)},
         {"role": "user", "content": task},
     ]
 
@@ -55,13 +58,6 @@ def call_llm(messages, temperature: float, client: OpenAI) -> Choice:
         temperature=temperature,
         max_tokens=300,
         messages=messages,
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "selection",
-                "schema": Selection.model_json_schema()
-            },
-        }
     )
 
     return response.choices[0]
@@ -71,12 +67,19 @@ def parse_choice(choice: Choice, catalog: dict[str, str]) -> Selection:
     if choice.finish_reason == "length": raise SelectionError("Model ran out of output tokens")
     if not choice.message.content: raise SelectionError("Model didn't output anything")
     try:
-        selection = Selection.model_validate_json(choice.message.content)
+        selection = Selection.model_validate_json(extract_json(choice.message.content))
     except ValidationError as e:
         raise SelectionError(f"Invalid model output: {e}") from e
     validate_tool_name(selection, catalog)
 
     return selection
+
+
+def extract_json(content: str) -> str:
+    start, end = content.find("{"), content.rfind("}")
+    if start == -1 or end < start:
+        return content
+    return content[start:end + 1]
 
 
 def get_catalog_dict(path: Path) -> dict[str, str]:
