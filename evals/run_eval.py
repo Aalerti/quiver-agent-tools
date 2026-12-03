@@ -1,3 +1,4 @@
+import csv
 import json
 import time
 from datetime import datetime
@@ -9,7 +10,8 @@ from pydantic import ValidationError
 from quiver.models import Selection
 
 DATASET_PATH = Path(__file__).parent.parent / "evals" / "dataset.jsonl"
-RESULTS_DIR = Path(__file__).parent.parent / "evals" / "response"
+RESULTS_DIR_JSON = Path(__file__).parent.parent / "evals" / "response"
+RESULTS_DIR_CSV = Path(__file__).parent.parent / "evals" / "csv"
 CALL_SELECT_TOOLS_URL = "http://127.0.0.1:8000/select-tools"
 
 
@@ -21,12 +23,61 @@ def get_dataset() -> list[dict]:
     return dataset
 
 
-def dump_select_tools_response(cases_with_summaries: dict) -> None:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-    path = RESULTS_DIR / f"run_{stamp}.json"
+def dump_cases_with_summaries_json(cases_with_summaries: dict, stamp: str) -> None:
+    RESULTS_DIR_JSON.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR_JSON / f"run_{stamp}.json"
     with open(path, 'w', encoding="utf-8") as f:
         json.dump(cases_with_summaries, f, ensure_ascii=False, indent=4)
+
+
+def dump_cases_csv(cases_with_summaries: dict, stamp: str) -> None:
+    RESULTS_DIR_CSV.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR_CSV / f"run_{stamp}.csv"
+    rows = [flatten_case(case) for case in cases_with_summaries["cases"]]
+    with open(path, 'w', newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def dump_summary_csv(cases_with_summaries: dict, stamp: str) -> None:
+    RESULTS_DIR_CSV.mkdir(parents=True, exist_ok=True)
+    path = RESULTS_DIR_CSV / f"run_{stamp}_summary.csv"
+    summary = cases_with_summaries["summary"]
+    rows = [flatten_summary("all", summary["all"])]
+    rows += [flatten_summary(case_type, metrics) for case_type, metrics in summary["by_type"].items()]
+    with open(path, 'w', newline="", encoding="utf-8-sig") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def flatten_summary(case_type: str, metrics: dict) -> dict:
+    return {
+        "type": case_type,
+        "recall": round(metrics["recall"], 3),
+        "precision": round(metrics["precision"], 3),
+        "safe": round(metrics["safe"], 3),
+        "errors": metrics["errors"],
+    }
+
+
+def flatten_case(case: dict) -> dict:
+    tools = case.get("llm_response", {}).get("tools", [])
+    return {
+        "id": case["id"],
+        "type": case["type"],
+        "task": case["task"],
+        "expected": ";".join(case["expected"]),
+        "forbidden": ";".join(case["forbidden"]),
+        "latency_sec": case["latency_sec"],
+        "error": case.get("error", ""),
+        "llm_tools": ";".join(t["tool"] for t in tools),
+        "llm_reason": ";".join(t["reason"] for t in tools),
+        "recall": case["metrics"]["recall"],
+        "precision": case["metrics"]["precision"],
+        "safe": case["metrics"]["safe"],
+    }
 
 
 def check_case(selection: Selection, expected: set[str], forbidden: set[str]) -> dict:
@@ -128,7 +179,11 @@ def run_eval():
     print({"summary": summary_results(results), "by_type": by_type})
 
     cases_with_summaries = {"summary": {"all": summary_results(results), "by_type": by_type}, "cases": results}
-    dump_select_tools_response(cases_with_summaries)
+    stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+
+    dump_cases_with_summaries_json(cases_with_summaries, stamp)
+    dump_cases_csv(cases_with_summaries, stamp)
+    dump_summary_csv(cases_with_summaries, stamp)
 
 
 if __name__ == '__main__':
