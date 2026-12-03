@@ -56,7 +56,7 @@ def call_llm(messages, temperature: float, client: OpenAI) -> Choice:
     response = client.chat.completions.create(
         model=os.environ["LLM_MODEL"],
         temperature=temperature,
-        max_tokens=300,
+        max_tokens=700,
         messages=messages,
     )
 
